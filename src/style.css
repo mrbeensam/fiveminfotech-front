@@ -211,11 +211,11 @@
   .theme-toggling::view-transition-old(root) { animation: none; }
   .theme-toggling::view-transition-old(root),
   .theme-toggling::view-transition-new(root) { mix-blend-mode: normal; }
-  .theme-toggling::view-transition-new(root) { animation: theme-hold var(--theme-toggle-duration, 1400ms) linear both; }
+  .theme-toggling::view-transition-new(root) { animation: theme-hold var(--theme-toggle-duration, 3500ms) linear both; }
   @keyframes theme-hold { from, to { opacity: 1; } }
   .theme-toggling::view-transition-group(theme-icon) { animation: none; }
   .theme-toggling::view-transition-old(theme-icon) { visibility: hidden; }
-  .theme-toggling::view-transition-new(theme-icon) { mix-blend-mode: normal; animation: theme-icon-turn 300ms ease-out both; }
+  .theme-toggling::view-transition-new(theme-icon) { mix-blend-mode: normal; animation: theme-icon-turn 1200ms ease-out both; }
   @keyframes theme-icon-turn {
     from { transform: rotate(var(--theme-icon-turn, 55deg)) scale(.65); }
     70% { transform: rotate(0) scale(1.08); }
