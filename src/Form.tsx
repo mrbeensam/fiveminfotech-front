@@ -3,7 +3,7 @@ import {useSearchParams} from 'react-router-dom'
 import {services,email} from './content'
 import {ArrowUpRight,Mail} from 'lucide-react'
 export default function Form(){const [search]=useSearchParams();const [draft,setDraft]=useState(''),[errors,setErrors]=useState<Record<string,string>>({})
- const fields=[['name','Full name','text','name'],['company','Company name','text','organization'],['email','Email address','email','email'],['phone','Mobile number','tel','tel']]
+ const fields=[['firstName','First name','text','given-name'],['lastName','Last name','text','family-name'],['company','Company name','text','organization'],['email','Email address','email','email'],['phone','Mobile number','tel','tel']]
  function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();const form=e.currentTarget,data=new FormData(form);const err:Record<string,string>={}
  for(const node of Array.from(form.elements)){if(!(node instanceof HTMLInputElement||node instanceof HTMLSelectElement||node instanceof HTMLTextAreaElement))continue
  if(node.required&&(!node.value.trim()||node.validity.valueMissing))err[node.name]='Please '+(node.type==='checkbox'?'confirm contact consent.':'complete this field.')
