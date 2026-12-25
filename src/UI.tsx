@@ -5,7 +5,7 @@ import {useState, useRef,useEffect} from 'react'
 import {Link,NavLink,useLocation} from 'react-router-dom'
 import {ArrowUpRight,ArrowRight,Menu,X,Sun,Moon,ChevronDown,Mail,Phone,MapPin,MessageCircle} from 'lucide-react'
 import {services,address,email,social} from './content'
-export const Brand=()=><Link className="brand" to="/" aria-label="FiveM Infotech home"><img src="/brand.svg" alt=""/><span>FiveM <b>Infotech</b></span></Link>
+export const Brand=()=><Link className="brand" to="/" aria-label="FiveM Infotech home"><img src="/logo.png" alt="FiveM Infotech Pvt. Ltd"/></Link>
 export const Eyebrow=({children}:{children:React.ReactNode})=><div className="eyebrow"><i/>{children}</div>
 export function Button({to,children,secondary=false}:{to:string,children:React.ReactNode,secondary?:boolean}){return <Link className={'btn '+(secondary?'secondary':'primary')} to={to}>{children}{secondary?<ArrowUpRight size={16}/>:<ArrowRight size={17}/>}</Link>}
 function ThemeToggle() {
