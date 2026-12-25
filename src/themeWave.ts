@@ -1,28 +1,46 @@
-﻿const DURATION = 3500
+﻿const DURATION = 1400
+const CELL = 24
 
-function wavyCirclePath(cx: number, cy: number, radius: number, progress: number): string {
-  if (radius <= 0) return 'M0 0Z'
+function pixelDissolve(width: number, height: number) {
+  const cols = Math.ceil(width / CELL)
+  const rows = Math.ceil(height / CELL)
+  const maxDiag = cols + rows - 2 || 1
+  const full = `M0 0H${width}V${height}H0Z`
 
-  const points = 100
-  const ampScale = Math.sin(progress * Math.PI)
-  const wave1Amp = Math.min(radius * 0.07, 35) * ampScale
-  const wave2Amp = Math.min(radius * 0.035, 18) * ampScale
-  const wave3Amp = Math.min(radius * 0.018, 9) * ampScale
-  const phase = progress * 5
-
-  let d = ''
-  for (let i = 0; i <= points; i++) {
-    const a = (i / points) * Math.PI * 2
-    const wobble =
-      wave1Amp * Math.sin(a * 7 + phase) +
-      wave2Amp * Math.sin(a * 11 - phase * 0.7) +
-      wave3Amp * Math.sin(a * 17 + phase * 1.3)
-    const r = radius + wobble
-    const px = cx + r * Math.cos(a)
-    const py = cy + r * Math.sin(a)
-    d += (i === 0 ? 'M' : 'L') + px.toFixed(1) + ' ' + py.toFixed(1)
+  const arrivals = new Float32Array(cols * rows)
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const diag = (cols - 1 - c) + r
+      const base = diag / maxDiag
+      const seed = Math.imul((c + 1) * 0x9e3779b9, (r + 1) * 0x517cc1b7)
+      const noise = ((seed >>> 0) / 0x100000000 - 0.5) * 0.25
+      arrivals[r * cols + c] = base + noise
+    }
   }
-  return d + 'Z'
+
+  return function pathAt(threshold: number): string {
+    if (threshold > 1.15) return full
+    if (threshold < -0.15) return 'M0 0Z'
+
+    const cmds: string[] = []
+    for (let r = 0; r < rows; r++) {
+      let runStart = -1
+      const y = r * CELL
+      const cellH = Math.min(CELL, height - y)
+      for (let c = 0; c <= cols; c++) {
+        const on = c < cols && arrivals[r * cols + c] <= threshold
+        if (on && runStart < 0) {
+          runStart = c
+        } else if (!on && runStart >= 0) {
+          const x = runStart * CELL
+          const w = Math.min((c - runStart) * CELL, width - x)
+          cmds.push(`M${x} ${y}h${w}v${cellH}h-${w}Z`)
+          runStart = -1
+        }
+      }
+    }
+    return cmds.join('') || 'M0 0Z'
+  }
 }
 
 export async function runThemeWave(button: HTMLButtonElement, update: () => void) {
@@ -38,11 +56,9 @@ export async function runThemeWave(button: HTMLButtonElement, update: () => void
     return
   }
 
-  const rect = button.getBoundingClientRect()
-  const x = rect.left + rect.width / 2
-  const y = rect.top + rect.height / 2
-  const endRadius =
-    Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) + 50
+  const width = window.innerWidth
+  const height = window.innerHeight
+  const pathAt = pixelDissolve(width, height)
 
   root.classList.add('theme-toggling')
   root.style.setProperty('--theme-toggle-duration', DURATION + 'ms')
@@ -67,11 +83,11 @@ export async function runThemeWave(button: HTMLButtonElement, update: () => void
       await new Promise<void>(resolve => {
         const start = performance.now()
         function paint(now: number) {
-          const progress = Math.min(1, (now - start) / DURATION)
-          const eased = 1 - Math.pow(1 - progress, 3)
-          const radius = endRadius * eased
-          mask.clipPath = `path("${wavyCirclePath(x, y, radius, progress)}")`
-          if (progress >= 1 || document.hidden) resolve()
+          const t = Math.min(1, (now - start) / DURATION)
+          const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
+          const threshold = eased * 1.3 - 0.15
+          mask.clipPath = `path("${pathAt(threshold)}")`
+          if (t >= 1 || document.hidden) resolve()
           else frame = requestAnimationFrame(paint)
         }
         frame = requestAnimationFrame(paint)
